@@ -1,0 +1,156 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\models\project.py:1:1
+  |
+1 | / from datetime import datetime
+2 | | from sqlalchemy import Column, Integer, String, Text, DateTime
+3 | | from sqlalchemy.orm import relationship
+4 | | from app.database import Base
+  | |_____________________________^
+5 |
+6 |   class Project(Base): 
+  |
+help: Organize imports
+  |
+1 | from datetime import datetime
+  - from sqlalchemy import Column, Integer, String, Text, DateTime
+2 +
+3 + from app.database import Base
+4 + from sqlalchemy import Column, DateTime, Integer, String, Text
+5 | from sqlalchemy.orm import relationship
+  - from app.database import Base
+6 |
+7 +
+8 | class Project(Base): 
+  |
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\app\routers\project_router.py:1:1
+  |
+1 | from typing import List
+  | ^^^^^^^^^^^^^^^^^^^^^^^
+2 | from fastapi import APIRouter, Depends
+3 | from sqlalchemy.orm import Session
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\routers\project_router.py:1:1
+  |
+1 | / from typing import List
+2 | | from fastapi import APIRouter, Depends
+3 | | from sqlalchemy.orm import Session
+4 | | from app.database import get_db
+5 | | from app.models.project import Project
+6 | | from app.schemas.project import ProjectCreate, ProjectResponse
+  | |______________________________________________________________^
+7 |
+8 |   router = APIRouter(prefix="/api/projects", tags=["Projects"])
+  |
+help: Organize imports
+  |
+1 | from typing import List
+  - from fastapi import APIRouter, Depends
+  - from sqlalchemy.orm import Session
+2 +
+3 | from app.database import get_db
+4 | from app.models.project import Project
+5 | from app.schemas.project import ProjectCreate, ProjectResponse
+6 + from fastapi import APIRouter, Depends
+7 + from sqlalchemy.orm import Session
+8 |
+  |
+
+B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> backend\app\routers\project_router.py:10:56
+   |
+ 8 | router = APIRouter(prefix="/api/projects", tags=["Projects"])
+ 9 | @router.post("",response_model=ProjectResponse)
+10 | def create_project(payload: ProjectCreate, db: Session=Depends(get_db)):
+   |                                                        ^^^^^^^^^^^^^^^
+11 |     project = Project(name = payload.name, description = payload.description )
+12 |     db.add(project)
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\app\routers\project_router.py:17:32
+   |
+15 |     return project
+16 |
+17 | @router.get("", response_model=List[ProjectResponse])
+   |                                ^^^^
+18 | def list_project(db: Session=Depends(get_db)):
+19 |     return db.query(Project).order_by(Project.id.desc()).all()
+   |
+help: Replace with `list`
+   |
+16 |
+   - @router.get("", response_model=List[ProjectResponse])
+17 + @router.get("", response_model=list[ProjectResponse])
+18 | def list_project(db: Session=Depends(get_db)):
+   |
+
+B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> backend\app\routers\project_router.py:18:30
+   |
+17 | @router.get("", response_model=List[ProjectResponse])
+18 | def list_project(db: Session=Depends(get_db)):
+   |                              ^^^^^^^^^^^^^^^
+19 |     return db.query(Project).order_by(Project.id.desc()).all()
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\schemas\project.py:1:1
+  |
+1 | / from datetime import datetime
+2 | | from typing import Optional
+3 | | from pydantic import BaseModel, ConfigDict, Field
+  | |_________________________________________________^
+4 |
+5 |   class ProjectCreate(BaseModel):
+  |
+help: Organize imports
+  |
+2 | from typing import Optional
+3 +
+4 | from pydantic import BaseModel, ConfigDict, Field
+5 |
+6 +
+7 | class ProjectCreate(BaseModel):
+  |
+
+UP045 [*] Use `X | None` for type annotations
+ --> backend\app\schemas\project.py:7:18
+  |
+5 | class ProjectCreate(BaseModel):
+6 |     name: str = Field(..., min_length=1, max_length=200)
+7 |     description: Optional[str] = None
+  |                  ^^^^^^^^^^^^^
+8 |
+9 | class ProjectResponse(BaseModel):
+  |
+help: Convert to `X | None`
+  |
+6 |     name: str = Field(..., min_length=1, max_length=200)
+  -     description: Optional[str] = None
+7 +     description: str | None = None
+8 |
+  |
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\app\schemas\project.py:12:18
+   |
+10 |     id: int
+11 |     name: str
+12 |     description: Optional[str] = None
+   |                  ^^^^^^^^^^^^^
+13 |     created_at: datetime
+   |
+help: Convert to `X | None`
+   |
+11 |     name: str
+   -     description: Optional[str] = None
+12 +     description: str | None = None
+13 |     created_at: datetime
+   |
+
+Found 9 errors.
+[*] 6 fixable with `--fix`.

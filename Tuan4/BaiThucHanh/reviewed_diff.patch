@@ -1,0 +1,90 @@
+diff --git a/backend/app/models/project.py b/backend/app/models/project.py
+index d6fcb5c..12a7399 100644
+--- a/backend/app/models/project.py
++++ b/backend/app/models/project.py
+@@ -1,14 +1,19 @@
+ from datetime import datetime
+-from sqlalchemy import Column, Integer, String, Text, DateTime
++
++from sqlalchemy import Column, DateTime, Integer, String, Text
+ from sqlalchemy.orm import relationship
++
+ from app.database import Base
+ 
+-class Project(Base): 
+-    __tablename__="projects"
+ 
+-    id=Column(Integer, primary_key=True, index=True)
++class Project(Base):
++    __tablename__ = "projects"
++
++    id = Column(Integer, primary_key=True, index=True)
+     name = Column(String(200), nullable=False)
+     description = Column(Text, nullable=True)
+     created_at = Column(DateTime, default=datetime.utcnow)
+ 
+-    srs_documents = relationship("SRSDocument", back_populates="project", cascade="all, delete")
+\ No newline at end of file
++    srs_documents = relationship(
++        "SRSDocument", back_populates="project", cascade="all, delete"
++    )
+diff --git a/backend/app/routers/project_router.py b/backend/app/routers/project_router.py
+index 3a57c1a..0587d37 100644
+--- a/backend/app/routers/project_router.py
++++ b/backend/app/routers/project_router.py
+@@ -1,19 +1,24 @@
+ from typing import List
++
+ from fastapi import APIRouter, Depends
+ from sqlalchemy.orm import Session
++
+ from app.database import get_db
+ from app.models.project import Project
+ from app.schemas.project import ProjectCreate, ProjectResponse
+ 
+ router = APIRouter(prefix="/api/projects", tags=["Projects"])
+-@router.post("",response_model=ProjectResponse)
+-def create_project(payload: ProjectCreate, db: Session=Depends(get_db)):
+-    project = Project(name = payload.name, description = payload.description )
++
++
++@router.post("", response_model=ProjectResponse)
++def create_project(payload: ProjectCreate, db: Session = Depends(get_db)):
++    project = Project(name=payload.name, description=payload.description)
+     db.add(project)
+     db.commit()
+     db.refresh(project)
+     return project
+ 
++
+ @router.get("", response_model=List[ProjectResponse])
+-def list_project(db: Session=Depends(get_db)):
+-    return db.query(Project).order_by(Project.id.desc()).all()
+\ No newline at end of file
++def list_project(db: Session = Depends(get_db)):
++    return db.query(Project).order_by(Project.id.desc()).all()
+diff --git a/backend/app/schemas/project.py b/backend/app/schemas/project.py
+index daa05b3..100ab35 100644
+--- a/backend/app/schemas/project.py
++++ b/backend/app/schemas/project.py
+@@ -1,15 +1,18 @@
+ from datetime import datetime
+ from typing import Optional
++
+ from pydantic import BaseModel, ConfigDict, Field
+ 
++
+ class ProjectCreate(BaseModel):
+     name: str = Field(..., min_length=1, max_length=200)
+     description: Optional[str] = None
+ 
++
+ class ProjectResponse(BaseModel):
+     id: int
+     name: str
+     description: Optional[str] = None
+     created_at: datetime
+ 
+-    model_config= ConfigDict(from_attributes=True)
+\ No newline at end of file
++    model_config = ConfigDict(from_attributes=True)

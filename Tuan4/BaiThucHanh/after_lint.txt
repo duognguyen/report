@@ -1,0 +1,128 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\app\models\project.py:1:1
+  |
+1 | / from datetime import datetime
+2 | |
+3 | | from sqlalchemy import Column, DateTime, Integer, String, Text
+4 | | from sqlalchemy.orm import relationship
+5 | |
+6 | | from app.database import Base
+  | |_____________________________^
+help: Organize imports
+  |
+2 |
+3 + from app.database import Base
+4 | from sqlalchemy import Column, DateTime, Integer, String, Text
+5 | from sqlalchemy.orm import relationship
+  -
+  - from app.database import Base
+6 |
+  |
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\app\routers\project_router.py:1:1
+  |
+1 | from typing import List
+  | ^^^^^^^^^^^^^^^^^^^^^^^
+2 |
+3 | from fastapi import APIRouter, Depends
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\app\routers\project_router.py:1:1
+   |
+ 1 | / from typing import List
+ 2 | |
+ 3 | | from fastapi import APIRouter, Depends
+ 4 | | from sqlalchemy.orm import Session
+ 5 | |
+ 6 | | from app.database import get_db
+ 7 | | from app.models.project import Project
+ 8 | | from app.schemas.project import ProjectCreate, ProjectResponse
+   | |______________________________________________________________^
+ 9 |
+10 |   router = APIRouter(prefix="/api/projects", tags=["Projects"])
+   |
+help: Organize imports
+  |
+2 |
+  - from fastapi import APIRouter, Depends
+  - from sqlalchemy.orm import Session
+  -
+3 | from app.database import get_db
+4 | from app.models.project import Project
+5 | from app.schemas.project import ProjectCreate, ProjectResponse
+6 + from fastapi import APIRouter, Depends
+7 + from sqlalchemy.orm import Session
+8 |
+  |
+
+B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> backend\app\routers\project_router.py:14:58
+   |
+13 | @router.post("", response_model=ProjectResponse)
+14 | def create_project(payload: ProjectCreate, db: Session = Depends(get_db)):
+   |                                                          ^^^^^^^^^^^^^^^
+15 |     project = Project(name=payload.name, description=payload.description)
+16 |     db.add(project)
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\app\routers\project_router.py:22:32
+   |
+22 | @router.get("", response_model=List[ProjectResponse])
+   |                                ^^^^
+23 | def list_project(db: Session = Depends(get_db)):
+24 |     return db.query(Project).order_by(Project.id.desc()).all()
+   |
+help: Replace with `list`
+   |
+21 |
+   - @router.get("", response_model=List[ProjectResponse])
+22 + @router.get("", response_model=list[ProjectResponse])
+23 | def list_project(db: Session = Depends(get_db)):
+   |
+
+B008 Do not perform function call `Depends` in parameter defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> backend\app\routers\project_router.py:23:32
+   |
+22 | @router.get("", response_model=List[ProjectResponse])
+23 | def list_project(db: Session = Depends(get_db)):
+   |                                ^^^^^^^^^^^^^^^
+24 |     return db.query(Project).order_by(Project.id.desc()).all()
+   |
+
+UP045 [*] Use `X | None` for type annotations
+ --> backend\app\schemas\project.py:9:18
+  |
+7 | class ProjectCreate(BaseModel):
+8 |     name: str = Field(..., min_length=1, max_length=200)
+9 |     description: Optional[str] = None
+  |                  ^^^^^^^^^^^^^
+help: Convert to `X | None`
+   |
+8  |     name: str = Field(..., min_length=1, max_length=200)
+   -     description: Optional[str] = None
+9  +     description: str | None = None
+10 |
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\app\schemas\project.py:15:18
+   |
+13 |     id: int
+14 |     name: str
+15 |     description: Optional[str] = None
+   |                  ^^^^^^^^^^^^^
+16 |     created_at: datetime
+   |
+help: Convert to `X | None`
+   |
+14 |     name: str
+   -     description: Optional[str] = None
+15 +     description: str | None = None
+16 |     created_at: datetime
+   |
+
+Found 8 errors.
+[*] 5 fixable with `--fix`.
